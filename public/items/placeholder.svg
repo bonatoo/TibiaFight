@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+  <rect width="64" height="64" rx="8" fill="#262626" stroke="hsl(var(--border, 240 6% 20%))" stroke-width="2" />
+  <text x="32" y="41" text-anchor="middle" fill="hsl(var(--muted-foreground, 240 5% 50%))" font-size="26" font-family="system-ui, sans-serif">?</text>
+</svg>

@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Tibia 7.4 — Simple Outfit Preview</title>
+  <style>
+    :root {
+      --bg: #e8e8e8;
+      --panel: #f5f5f5;
+      --border: #b0b0b0;
+      --text: #222;
+      --muted: #555;
+      --accent: #2d5016;
+      --btn: #ddd;
+      --btn-hover: #ccc;
+      --preview-bg: #1a1a24;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Verdana, Geneva, Tahoma, sans-serif;
+      font-size: 12px;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .subtitle {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 2px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .field {
+      margin-bottom: 10px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    select,
+    input[type="color"] {
+      font-family: inherit;
+      font-size: 12px;
+    }
+
+    select {
+      width: 100%;
+      max-width: 320px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      background: #fff;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 10px 16px;
+    }
+
+    .color-row label {
+      font-size: 11px;
+    }
+
+    input[type="color"] {
+      width: 100%;
+      height: 32px;
+      padding: 2px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      background: #fff;
+    }
+
+    .dir-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .dir-group span.hint {
+      color: var(--muted);
+      font-weight: 400;
+      margin-left: 4px;
+    }
+
+    button.dir {
+      min-width: 52px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      background: var(--btn);
+      border-radius: 2px;
+      cursor: pointer;
+    }
+
+    button.dir:hover {
+      background: var(--btn-hover);
+    }
+
+    button.dir.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: #1a3010;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .actions button {
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      cursor: pointer;
+      background: var(--btn);
+    }
+
+    .actions button:hover {
+      background: var(--btn-hover);
+    }
+
+    .actions button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: #1a3010;
+    }
+
+    .actions button.primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .preview-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #preview {
+      display: block;
+      width: 192px;
+      height: 192px;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      background: var(--preview-bg)
+        repeating-linear-gradient(
+          45deg,
+          #222 0,
+          #222 4px,
+          #2a2a36 4px,
+          #2a2a36 8px
+        );
+      border: 2px solid var(--border);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .status {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 1.2em;
+    }
+
+    .status.error {
+      color: #a02020;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .layout {
+        grid-template-columns: 1fr 220px;
+        align-items: start;
+      }
+      .preview-column {
+        position: sticky;
+        top: 12px;
+      }
+    }
+
+    .note {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    code {
+      font-size: 10px;
+      background: #e0e0e0;
+      padding: 1px 4px;
+      border-radius: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Outfit preview</h1>
+    <p class="subtitle">Tibia 7.4 style — static PNGs, four directions, simple tinting</p>
+
+    <div class="layout">
+      <div class="controls-column">
+        <div class="panel">
+          <h2>Outfit (looktype)</h2>
+          <div class="field">
+            <label for="outfit">Outfit</label>
+            <select id="outfit" aria-label="Select outfit looktype"></select>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Direction</h2>
+          <div class="field">
+            <label class="dir-group">
+              Facing
+              <span class="hint">rotate preview</span>
+            </label>
+            <div id="directionButtons" class="dir-group" style="margin-top:6px"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Colours</h2>
+          <p class="note" style="margin-top:0">Tint is applied by vertical band (head / body / legs / feet). Tune <code>CONFIG.colorBands</code> if your sprites need different splits.</p>
+          <div class="color-row">
+            <div class="field">
+              <label for="cHead">Head</label>
+              <input type="color" id="cHead" value="#fe8e27" />
+            </div>
+            <div class="field">
+              <label for="cBody">Body</label>
+              <input type="color" id="cBody" value="#188ffe" />
+            </div>
+            <div class="field">
+              <label for="cLegs">Legs</label>
+              <input type="color" id="cLegs" value="#daee15" />
+            </div>
+            <div class="field">
+              <label for="cFeet">Feet</label>
+              <input type="color" id="cFeet" value="#ffffff" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>Actions</h2>
+          <div class="actions">
+            <button type="button" id="btnRandom">Random outfit</button>
+            <button type="button" id="btnSave" class="primary">Save</button>
+            <button type="button" id="btnClear">Clear</button>
+          </div>
+        </div>
+
+        <p class="note">
+          Place PNGs under <code>assets/outfits/</code> named <code>{looktype}_{direction}.png</code> (e.g. <code>128_south.png</code>).
+          Serve this page over HTTP (not <code>file://</code>) so images load reliably.
+        </p>
+      </div>
+
+      <div class="preview-column">
+        <div class="panel preview-wrap">
+          <h2 style="align-self:stretch;text-align:center">Preview</h2>
+          <canvas id="preview" width="192" height="192" aria-label="Character preview"></canvas>
+          <div id="status" class="status"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * === Extend here =========================================================
+     * OUTFITS: add { looktype, name } entries. PNGs: assets/outfits/{looktype}_{dir}.png
+     * DIRECTIONS: file suffix (lowercase) per facing.
+     */
+    const OUTFITS = [
+      { looktype: 128, name: 'Citizen (male)' },
+      { looktype: 129, name: 'Hunter (male)' },
+      { looktype: 130, name: 'Mage (male)' },
+      { looktype: 131, name: 'Knight (male)' },
+      { looktype: 132, name: 'Nobleman (male)' },
+      { looktype: 133, name: 'Summoner (male)' },
+      { looktype: 134, name: 'Warrior (male)' },
+      { looktype: 136, name: 'Citizen (female)' },
+      { looktype: 137, name: 'Hunter (female)' },
+      { looktype: 138, name: 'Mage (female)' },
+      { looktype: 139, name: 'Knight (female)' },
+      { looktype: 140, name: 'Noblewoman (female)' },
+      { looktype: 141, name: 'Summoner (female)' },
+      { looktype: 142, name: 'Warrior (female)' },
+    ];
+
+    const DIRECTIONS = [
+      { id: 'north', label: 'North' },
+      { id: 'east', label: 'East' },
+      { id: 'south', label: 'South' },
+      { id: 'west', label: 'West' },
+    ];
+
+    /** Folder URL relative to this HTML file (adjust if you move the page). */
+    const CONFIG = {
+      /** Pixel size of the preview canvas (square). */
+      canvasSize: 192,
+      /** Base path to outfit PNGs. */
+      assetBase: 'assets/outfits',
+      /**
+       * Vertical band boundaries (0–1 height). Four regions:
+       * head: 0 .. colorBands[0], body: ..[1], legs: ..[2], feet: ..1
+       */
+      colorBands: [0.22, 0.45, 0.75],
+      /** Skip near black / white / low saturation (outlines, skin, metal). */
+      minLightness: 0.06,
+      maxLightness: 0.94,
+      minSaturation: 0.14,
+      /** Blend target saturation with original (0 = keep original S). */
+      saturationMix: 0.35,
+    };
+
+    const DEFAULTS = {
+      looktype: 128,
+      direction: 'south',
+      head: '#fe8e27',
+      body: '#188ffe',
+      legs: '#daee15',
+      feet: '#ffffff',
+    };
+
+    // --- DOM ---
+    const elOutfit = document.getElementById('outfit');
+    const elDirButtons = document.getElementById('directionButtons');
+    const elPreview = document.getElementById('preview');
+    const elStatus = document.getElementById('status');
+    const cHead = document.getElementById('cHead');
+    const cBody = document.getElementById('cBody');
+    const cLegs = document.getElementById('cLegs');
+    const cFeet = document.getElementById('cFeet');
+
+    let currentDirection = DEFAULTS.direction;
+    const ctx = elPreview.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
+
+    /** @type {HTMLImageElement | null} */
+    let lastImage = null;
+
+    /** Cache decoded outfit images by `looktype_direction` for fast recolour. */
+    const imageCache = new Map();
+
+    function initOutfitSelect() {
+      OUTFITS.forEach((o) => {
+        const opt = document.createElement('option');
+        opt.value = String(o.looktype);
+        opt.textContent = `${o.looktype} — ${o.name}`;
+        elOutfit.appendChild(opt);
+      });
+      elOutfit.value = String(DEFAULTS.looktype);
+    }
+
+    function initDirectionButtons() {
+      DIRECTIONS.forEach((d) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'dir' + (d.id === currentDirection ? ' active' : '');
+        b.textContent = d.label;
+        b.dataset.direction = d.id;
+        b.addEventListener('click', () => {
+          currentDirection = d.id;
+          [...elDirButtons.querySelectorAll('button.dir')].forEach((x) => {
+            x.classList.toggle('active', x.dataset.direction === currentDirection);
+          });
+          refresh();
+        });
+        elDirButtons.appendChild(b);
+      });
+    }
+
+    function outfitUrl(looktype, direction) {
+      return `${CONFIG.assetBase}/${looktype}_${direction}.png`;
+    }
+
+    function getSelectedLooktype() {
+      return parseInt(elOutfit.value, 10);
+    }
+
+    function getPartHues() {
+      return [cHead.value, cBody.value, cLegs.value, cFeet.value].map(hexToHsl);
+    }
+
+    function bandIndexForY(y, h) {
+      const t = y / h;
+      const b = CONFIG.colorBands;
+      if (t < b[0]) return 0;
+      if (t < b[1]) return 1;
+      if (t < b[2]) return 2;
+      return 3;
+    }
+
+    /**
+     * Simple recolor: per-pixel HSL — take hue (and partial saturation) from the
+     * picked colour for that vertical band; keep lightness for shading.
+     */
+    function applyBandTint(imageData, targetHslList) {
+      const data = imageData.data;
+      const w = imageData.width;
+      const h = imageData.height;
+      for (let y = 0; y < h; y++) {
+        const bi = bandIndexForY(y, h);
+        const tgt = targetHslList[bi];
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const a = data[i + 3];
+          if (a < 8) continue;
+
+          let r = data[i] / 255;
+          let g = data[i + 1] / 255;
+          let bpx = data[i + 2] / 255;
+          let hsl = rgbToHsl(r, g, bpx);
+
+          if (hsl.l <= CONFIG.minLightness || hsl.l >= CONFIG.maxLightness) continue;
+          if (hsl.s < CONFIG.minSaturation) continue;
+
+          const mix = CONFIG.saturationMix;
+          hsl.h = tgt.h;
+          hsl.s = hsl.s * (1 - mix) + tgt.s * mix;
+          if (hsl.s > 1) hsl.s = 1;
+
+          const rgb = hslToRgb(hsl);
+          data[i] = Math.round(rgb.r * 255);
+          data[i + 1] = Math.round(rgb.g * 255);
+          data[i + 2] = Math.round(rgb.b * 255);
+        }
+      }
+    }
+
+    function drawScaled(srcCanvasOrImage, dw, dh) {
+      ctx.clearRect(0, 0, dw, dh);
+      ctx.drawImage(srcCanvasOrImage, 0, 0, dw, dh);
+    }
+
+    function showStatus(msg, isError) {
+      elStatus.textContent = msg || '';
+      elStatus.classList.toggle('error', !!isError);
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error('Failed to load: ' + src));
+        img.src = src;
+        img.decoding = 'async';
+      });
+    }
+
+    async function refresh() {
+      const looktype = getSelectedLooktype();
+      const key = `${looktype}_${currentDirection}`;
+      const src = outfitUrl(looktype, currentDirection);
+      showStatus('Loading…');
+
+      let img;
+      try {
+        if (imageCache.has(key)) {
+          img = imageCache.get(key);
+        } else {
+          img = await loadImage(src);
+          imageCache.set(key, img);
+        }
+      } catch {
+        showStatus('Missing image: ' + src, true);
+        lastImage = null;
+        const s = CONFIG.canvasSize;
+        ctx.fillStyle = '#2a2a36';
+        ctx.fillRect(0, 0, s, s);
+        ctx.fillStyle = '#888';
+        ctx.font = '11px Verdana,sans-serif';
+        ctx.fillText('No PNG', 8, s / 2);
+        return;
+      }
+
+      lastImage = img;
+      const w = img.naturalWidth || img.width;
+      const h = img.naturalHeight || img.height;
+
+      const work = document.createElement('canvas');
+      work.width = w;
+      work.height = h;
+      const wctx = work.getContext('2d', { willReadFrequently: true });
+      wctx.drawImage(img, 0, 0);
+      const imageData = wctx.getImageData(0, 0, w, h);
+      applyBandTint(imageData, getPartHues());
+      wctx.putImageData(imageData, 0, 0);
+
+      const out = CONFIG.canvasSize;
+      drawScaled(work, out, out);
+      showStatus(`${looktype} · ${currentDirection}`);
+    }
+
+    function randomHex() {
+      const n = () =>
+        Math.floor(Math.random() * 256)
+          .toString(16)
+          .padStart(2, '0');
+      return `#${n()}${n()}${n()}`;
+    }
+
+    function onRandom() {
+      const pick = OUTFITS[Math.floor(Math.random() * OUTFITS.length)];
+      elOutfit.value = String(pick.looktype);
+      const dir = DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)];
+      currentDirection = dir.id;
+      [...elDirButtons.querySelectorAll('button.dir')].forEach((x) => {
+        x.classList.toggle('active', x.dataset.direction === currentDirection);
+      });
+      cHead.value = randomHex();
+      cBody.value = randomHex();
+      cLegs.value = randomHex();
+      cFeet.value = randomHex();
+      refresh();
+    }
+
+    function onSave() {
+      const payload = {
+        looktype: getSelectedLooktype(),
+        direction: currentDirection,
+        head: cHead.value,
+        body: cBody.value,
+        legs: cLegs.value,
+        feet: cFeet.value,
+      };
+      alert(JSON.stringify(payload, null, 2));
+    }
+
+    function onClear() {
+      elOutfit.value = String(DEFAULTS.looktype);
+      currentDirection = DEFAULTS.direction;
+      [...elDirButtons.querySelectorAll('button.dir')].forEach((x) => {
+        x.classList.toggle('active', x.dataset.direction === currentDirection);
+      });
+      cHead.value = DEFAULTS.head;
+      cBody.value = DEFAULTS.body;
+      cLegs.value = DEFAULTS.legs;
+      cFeet.value = DEFAULTS.feet;
+      refresh();
+    }
+
+    // --- colour math ---
+    function hexToHsl(hex) {
+      const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex.trim());
+      if (!m) return { h: 0, s: 0, l: 0 };
+      const r = parseInt(m[1], 16) / 255;
+      const g = parseInt(m[2], 16) / 255;
+      const b = parseInt(m[3], 16) / 255;
+      return rgbToHsl(r, g, b);
+    }
+
+    function rgbToHsl(r, g, b) {
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      let h = 0;
+      let s;
+      const l = (max + min) / 2;
+      if (max === min) {
+        s = 0;
+      } else {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case r:
+            h = (g - b) / d + (g < b ? 6 : 0);
+            break;
+          case g:
+            h = (b - r) / d + 2;
+            break;
+          default:
+            h = (r - g) / d + 4;
+        }
+        h /= 6;
+      }
+      return { h, s, l };
+    }
+
+    function hslToRgb(hsl) {
+      let { h, s, l } = hsl;
+      if (s === 0) {
+        const v = l;
+        return { r: v, g: v, b: v };
+      }
+      const hue2rgb = (p, q, t) => {
+        if (t < 0) t += 1;
+        if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      };
+      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+      const p = 2 * l - q;
+      return {
+        r: hue2rgb(p, q, h + 1 / 3),
+        g: hue2rgb(p, q, h),
+        b: hue2rgb(p, q, h - 1 / 3),
+      };
+    }
+
+    // --- wire-up ---
+    initOutfitSelect();
+    initDirectionButtons();
+
+    ['change', 'input'].forEach((ev) => {
+      elOutfit.addEventListener(ev, () => refresh());
+    });
+    ['input', 'change'].forEach((ev) => {
+      cHead.addEventListener(ev, () => refresh());
+      cBody.addEventListener(ev, () => refresh());
+      cLegs.addEventListener(ev, () => refresh());
+      cFeet.addEventListener(ev, () => refresh());
+    });
+
+    document.getElementById('btnRandom').addEventListener('click', onRandom);
+    document.getElementById('btnSave').addEventListener('click', onSave);
+    document.getElementById('btnClear').addEventListener('click', onClear);
+
+    refresh();
+  </script>
+</body>
+</html>
